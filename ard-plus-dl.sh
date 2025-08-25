@@ -152,6 +152,7 @@ if [[ "$movie" != null ]]; then
     downloadUrl=${videoUrl}?${urlParam}
     echo "Lade Film ${filename}..."
     yt-dlp --quiet --progress --no-warnings --audio-multistreams -f "bv+mergeall[vcodec=none]" --sub-langs "en.*,de.*" --embed-subs --merge-output-format mp4 ${downloadUrl} -o "$filename"
+    cp "$content_result" "${filename}.content.json"
     cleanup
 elif [[ "$tvshow" != null ]]; then
     requestedShow=$(echo "$contentResult" | jq -r '.data.series.title')
@@ -205,6 +206,8 @@ elif [[ "$tvshow" != null ]]; then
             yt-dlp --quiet --progress --no-warnings --audio-multistreams -f "bv+mergeall[vcodec=none]" --sub-langs "en.*,de.*" --embed-subs --merge-output-format mp4 ${downloadUrl} -o "$filename"
             cleanup
         done < <(echo "$episodes" | sed 's/\\"//g' | jq -c '.[]' | tail -n +$skip)
+
+      cp "$content_result" "${requestedShow/\// }/${requestedShow/\// }.content.json"
 
     done
 
